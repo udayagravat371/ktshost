@@ -1,0 +1,26 @@
+[Unit]
+Description=termshare SSH Relay Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=termshare
+Group=termshare
+WorkingDirectory=/var/lib/termshare
+Environment="TERMSHARE_PUBLIC_HOST=relay.example.com"
+Environment="TERMSHARE_HOST_TOKEN=change-me-to-a-long-random-secret"
+ExecStart=/usr/local/bin/termshare server --listen :2222 --public-port 2222 --host-key /var/lib/termshare/host_ed25519
+Restart=on-failure
+RestartSec=3
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/termshare
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+services:
+  termshare:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "2222:2222"
+    volumes:
+      - termshare-data:/data
+    environment:
+      TERMSHARE_PUBLIC_HOST: relay.example.com
+      TERMSHARE_HOST_TOKEN: change-me-to-a-long-random-secret
+    command:
+      - "--listen"
+      - ":2222"
+      - "--public-port"
+      - "2222"
+      - "--host-key"
+      - "/data/termshare_host_ed25519"
+      - "--max-sessions"
+      - "100"
+      - "--max-guests"
+      - "20"
+
+volumes:
+  termshare-data:
