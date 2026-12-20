@@ -1,0 +1,31 @@
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Sun, 20 Dec 2026 12:02:59 +0000
+Label: KTS Host
+Origin: KTS Host
+Suite: stable
+MD5Sum:
+ 6837e286a24556cd25abaaca9f7f740e              146 Release
+ f96e0e3313de2b429369e9ea99c519ab              848 main/binary-amd64/Packages
+ 5244b4c716c8e7a12f17ad4c87bd7475              593 main/binary-amd64/Packages.gz
+ 6704e445bace5feac5736d5f43712f4d              848 main/binary-arm64/Packages
+ 173535f355d06112c050d042181b9f6a              592 main/binary-arm64/Packages.gz
+SHA1:
+ 692a53cc95dda0a9575b5b2225d283f733881949              146 Release
+ d34838100c689f70728bf943bc0df70d34bdb624              848 main/binary-amd64/Packages
+ 75e4f4650c78e43a8c6f6acdb088074d2c8baf5e              593 main/binary-amd64/Packages.gz
+ bb02725197899b756940cb2118c8221bdf88fd06              848 main/binary-arm64/Packages
+ f0a5fac087d1fc5fe8ec77b7a8b02b6dd9f8a616              592 main/binary-arm64/Packages.gz
+SHA256:
+ 4ebd5af8f1de82c21e672ee04a405ce2388788c2c4558579940df186e00731c5              146 Release
+ b93ec20d806735176800a30ea25c1cf84a245fffb8c25189aa626bf1a9796908              848 main/binary-amd64/Packages
+ c8fe6e7e2cdc8bd1a713f5bc63949998ff8fa73aa7c3b90c467659c428c8c1b6              593 main/binary-amd64/Packages.gz
+ c16ae936f5474700556dcce2752eb3af21c717f239d70b0bd5b24e78edb0a153              848 main/binary-arm64/Packages
+ f3762afd31634c779367d0990395d48561c6c50856bff7b462209d93847144c8              592 main/binary-arm64/Packages.gz
+SHA512:
+ 29d3906d53847d26162319d24df9b8544b67f42d80cb17525097d9c6dbeb3cbd0ea4bba758a5141a3722dcac44be1043e6f8c9c967705941546a82d9b7efad34              146 Release
+ 257f3c453cf72108a59c1747064b0e3eb116881cba7b490a9e451b0cb003ddecf0870d218c874c419ffc9510542ff7603a589fee7260680025443a33f5b22995              848 main/binary-amd64/Packages
+ 78bc54d64b3848d00ae69a1c5b401606a129736c405e6fd6228b4216eba28300232d6002cd29521a5a3df5812d8b87928aae4cecfa8f2b94a967ee88f5320f76              593 main/binary-amd64/Packages.gz
+ bb7b72e0fcbc4c6479c97a40ae7c6b71f34c186d30422607649914cf274d8b36f275450442ac907177d7d35b81b1986ec9e8cd1fb0f69ec836c29634d5534651              848 main/binary-arm64/Packages
+ ed15fe3d66f54df3c5bb9855a45132b84a3bef89273dcc956559348cf0a2c5fc3f1a80b97278ed88328ef82a0ff0604f000385cc788af0b78174a034681bc2e4              592 main/binary-arm64/Packages.gz

@@ -1,0 +1,19 @@
+Package: ktsssh
+Architecture: amd64
+Version: 0.3.0
+Priority: optional
+Section: net
+Maintainer: KTS Host <support@ktshost.com>
+Installed-Size: 5312
+Filename: pool/main/amd64/ktsssh_0.3.0_amd64.deb
+Size: 1959696
+MD5sum: 4c86d465c76f9ca81826a90a35ea8cb4
+SHA1: 8e42a086ff81738a143628a1cb7091899bbb6537
+SHA256: 3b36cf89940d1d1944b057190a33ed22387294e4077e07cfb5675bd1e5b9377d
+SHA512: 2e2008fca0d4cc7003a7551f666ae3aa3dfa5ec74b4497f8dd544c74341216d84915425bb1f89440bbb94fd8284cf11a3e96c6ecc837eabc032da5307519f716
+Homepage: https://github.com/udayagravat371/ktshost
+Description: Instant tmate-style terminal sharing over native SSH
+ Share any terminal session with separate read-only and read-write SSH tokens.
+ Run 'kts' to instantly share your shell with zero VPS setup, or use
+ 'termshare server' / 'termshare share' with your own self-hosted relay.
+
