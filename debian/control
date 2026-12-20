@@ -9,7 +9,7 @@ Build-Depends: debhelper-compat (= 13),
                golang-golang-x-crypto-dev,
                golang-golang-x-sys-dev,
                golang-golang-x-term-dev
-Standards-Version: 4.7.0
+Standards-Version: 4.7.4
 Homepage: https://github.com/udayagravat371/ktshost
 Vcs-Browser: https://github.com/udayagravat371/ktshost
 Vcs-Git: https://github.com/udayagravat371/ktshost.git
@@ -20,6 +20,7 @@ Package: ktsssh
 Architecture: any
 Depends: ${misc:Depends},
          ${shlibs:Depends}
+Static-Built-Using: ${misc:Static-Built-Using}
 Built-Using: ${misc:Built-Using}
 Description: Instant tmate-style terminal sharing over native SSH
  Share any interactive Unix terminal session over standard OpenSSH with
