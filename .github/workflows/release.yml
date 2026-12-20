@@ -26,7 +26,7 @@ jobs:
           VERSION: ${{ github.ref_name }}
         run: |
           mkdir -p dist
-          LDFLAGS="-s -w -X termshare/internal/protocol.Version=${VERSION}"
+          LDFLAGS="-s -w -X github.com/udayagravat371/ktshost/internal/protocol.Version=${VERSION}"
           CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/termshare-linux-amd64 ./cmd/termshare
           CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="$LDFLAGS" -o dist/termshare-linux-arm64 ./cmd/termshare
           CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/termshare-darwin-amd64 ./cmd/termshare

@@ -1,4 +1,4 @@
-module termshare
+module github.com/udayagravat371/ktshost
 
 go 1.26.0
 

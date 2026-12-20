@@ -1,7 +1,7 @@
 .PHONY: build build-all test clean
 
 VERSION ?= 0.1.0
-LDFLAGS := -s -w -X termshare/internal/protocol.Version=$(VERSION)
+LDFLAGS := -s -w -X github.com/udayagravat371/ktshost/internal/protocol.Version=$(VERSION)
 
 build:
 	mkdir -p dist

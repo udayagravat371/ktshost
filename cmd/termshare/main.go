@@ -18,10 +18,10 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"termshare/internal/client"
-	"termshare/internal/protocol"
-	"termshare/internal/server"
-	"termshare/internal/tunnel"
+	"github.com/udayagravat371/ktshost/internal/client"
+	"github.com/udayagravat371/ktshost/internal/protocol"
+	"github.com/udayagravat371/ktshost/internal/server"
+	"github.com/udayagravat371/ktshost/internal/tunnel"
 )
 
 func main() {

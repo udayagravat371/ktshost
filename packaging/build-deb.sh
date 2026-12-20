@@ -31,11 +31,22 @@ fi
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
-mkdir -p "${STAGE}/DEBIAN" "${STAGE}/usr/bin" "$OUT_DIR"
-chmod 0755 "$STAGE" "${STAGE}/DEBIAN" "${STAGE}/usr" "${STAGE}/usr/bin"
+mkdir -p "${STAGE}/DEBIAN" "${STAGE}/usr/bin" "${STAGE}/usr/share/doc/ktsssh" "${STAGE}/usr/share/man/man1" "$OUT_DIR"
+chmod 0755 "$STAGE" "${STAGE}/DEBIAN" "${STAGE}/usr" "${STAGE}/usr/bin" "${STAGE}/usr/share" "${STAGE}/usr/share/doc" "${STAGE}/usr/share/doc/ktsssh" "${STAGE}/usr/share/man" "${STAGE}/usr/share/man/man1"
 install -m 0755 "$BIN_PATH" "${STAGE}/usr/bin/termshare"
 ln -s termshare "${STAGE}/usr/bin/kts"
 ln -s termshare "${STAGE}/usr/bin/ktsssh"
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "${REPO_ROOT}/LICENSE" ]]; then
+  install -m 0644 "${REPO_ROOT}/LICENSE" "${STAGE}/usr/share/doc/ktsssh/copyright"
+fi
+if [[ -f "${REPO_ROOT}/docs/termshare.1" ]]; then
+  gzip -9nc "${REPO_ROOT}/docs/termshare.1" > "${STAGE}/usr/share/man/man1/termshare.1.gz"
+  chmod 0644 "${STAGE}/usr/share/man/man1/termshare.1.gz"
+  ln -s termshare.1.gz "${STAGE}/usr/share/man/man1/kts.1.gz"
+  ln -s termshare.1.gz "${STAGE}/usr/share/man/man1/ktsssh.1.gz"
+fi
 
 INSTALLED_SIZE="$(du -sk "${STAGE}/usr" | awk '{print $1}')"
 

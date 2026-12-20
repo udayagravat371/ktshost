@@ -1,0 +1,22 @@
+ktsssh for Debian
+------------------
+
+This package ships /usr/bin/termshare along with the convenience symlinks
+/usr/bin/kts and /usr/bin/ktsssh.
+
+* Self-hosted relay mode:
+  Run `termshare server` on a public host, then `termshare --relay host:port`
+  on machines to share.
+
+* Embedded host mode:
+  Run `kts --tunnel none --public-host <addr> --listen :2222` to share over
+  a LAN, VPN, or custom tunnel without any third-party service.
+
+  When `--tunnel pinggy` (currently the default for `kts`) is used, an
+  outbound SSH reverse TCP tunnel is opened to the third-party service
+  `free.pinggy.io:443`. The inner termshare SSH session remains encrypted
+  end-to-end by termshare's own Ed25519 host key and 120-bit ro_/rw_ tokens.
+  Reviewers and users who prefer no third-party tunnel traffic should pass
+  `--tunnel none` or use a self-hosted `termshare server`.
+
+ -- KTS Host <support@ktshost.com>  Sun, 20 Dec 2026 12:26:00 +0000

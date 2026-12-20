@@ -1,0 +1,33 @@
+Source: ktsssh
+Section: net
+Priority: optional
+Maintainer: KTS Host <support@ktshost.com>
+Uploaders: udayagravat371 <udayagravat371@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-golang,
+               golang-any (>= 2:1.22~),
+               golang-github-creack-pty-dev,
+               golang-golang-x-crypto-dev,
+               golang-golang-x-sys-dev,
+               golang-golang-x-term-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/udayagravat371/ktshost
+Vcs-Browser: https://github.com/udayagravat371/ktshost
+Vcs-Git: https://github.com/udayagravat371/ktshost.git
+Rules-Requires-Root: no
+XS-Go-Import-Path: github.com/udayagravat371/ktshost
+
+Package: ktsssh
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Built-Using: ${misc:Built-Using}
+Description: Instant tmate-style terminal sharing over native SSH
+ Share any interactive Unix terminal session over standard OpenSSH with
+ separate cryptographically random read-only (ro_) and read-write (rw_)
+ tokens. Guests connect using any unmodified ssh client with no browser UI.
+ .
+ This package provides three entry points:
+  - kts / ktsssh: zero-relay host mode (embedded SSH server with optional
+    reverse TCP tunnel via free.pinggy.io:443 or --tunnel none for LAN/VPN)
+  - termshare: full CLI supporting host, share, and self-hosted server modes

@@ -18,12 +18,18 @@ sudo apt update && sudo apt install -y ktsssh
 
 *(For GPG-signed APT verification without `[trusted=yes]`, add `GPG_PRIVATE_KEY` (and optional `GPG_PASSPHRASE`) as GitHub Actions secrets; the release workflow automatically signs `Release` into `InRelease`/`Release.gpg` and publishes `ktsssh.gpg`.)*
 
-You can also install the `.deb` directly from Releases:
+You can also install via Go or download the `.deb` directly from Releases:
 
 ```bash
-curl -fsSL https://github.com/udayagravat371/ktshost/releases/latest/download/ktsssh_0.3.0_amd64.deb -o /tmp/ktsssh.deb
+go install github.com/udayagravat371/ktshost/cmd/termshare@latest
+```
+
+```bash
+curl -fsSL https://github.com/udayagravat371/ktshost/releases/latest/download/ktsssh_0.4.0_amd64.deb -o /tmp/ktsssh.deb
 sudo apt install -y /tmp/ktsssh.deb
 ```
+
+For submitting `ktsssh` to official Debian/Ubuntu repositories, see [docs/DEBIAN_SUBMISSION.md](docs/DEBIAN_SUBMISSION.md).
 
 ### Run it
 Just type:
@@ -201,3 +207,7 @@ Default flags can also be supplied via env vars: `TERMSHARE_RELAY`, `TERMSHARE_H
 ```bash
 go test -race -v ./...
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE).

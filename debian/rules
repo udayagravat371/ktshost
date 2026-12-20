@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+export DH_GOPKG := github.com/udayagravat371/ktshost
+export DH_GOLANG_INSTALL_ALL := 1
+export DH_GOLANG_BUILDPKG := github.com/udayagravat371/ktshost/cmd/termshare
+
+include /usr/share/dpkg/pkg-info.mk
+
+%:
+	dh $@ --builddirectory=_build --buildsystem=golang
+
+override_dh_auto_build:
+	dh_auto_build -- -ldflags="-s -w -X github.com/udayagravat371/ktshost/internal/protocol.Version=$(DEB_VERSION_UPSTREAM)"
+
+override_dh_auto_install:
+	dh_auto_install -- --no-source

@@ -22,7 +22,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/term"
 
-	"termshare/internal/protocol"
+	"github.com/udayagravat371/ktshost/internal/protocol"
 )
 
 const (

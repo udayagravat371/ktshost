@@ -1,0 +1,162 @@
+.TH TERMSHARE 1 "December 2026" "ktsssh 0.4.0" "User Commands"
+.SH NAME
+termshare, kts, ktsssh \- tmate-style terminal sharing over native SSH
+.SH SYNOPSIS
+.B kts
+[\fIflags\fR] [\fB\-\-\fR \fIcommand\fR [\fIargs...\fR]]
+.br
+.B ktsssh
+[\fIflags\fR] [\fB\-\-\fR \fIcommand\fR [\fIargs...\fR]]
+.br
+.B termshare host
+[\fIflags\fR] [\fB\-\-\fR \fIcommand\fR [\fIargs...\fR]]
+.br
+.B termshare
+[\fBshare\fR] [\fIflags\fR] [\fB\-\-\fR \fIcommand\fR [\fIargs...\fR]]
+.br
+.B termshare server
+[\fIflags\fR]
+.br
+.B termshare version
+.SH DESCRIPTION
+.B termshare
+(also installed as
+.B kts
+and
+.BR ktsssh )
+shares an interactive Unix terminal session over standard SSH with separate
+read-only (\fBro_\fR) and read-write (\fBrw_\fR) access tokens.
+Guests connect using any unmodified SSH client without installing extra software
+or using a web browser.
+.PP
+When invoked as
+.B kts
+or
+.BR ktsssh ,
+the default mode is
+.B host
+(embedded SSH server with an optional reverse TCP tunnel).
+When invoked as
+.BR termshare ,
+the default mode is
+.B share
+(connects outbound to a self-hosted
+.B termshare server
+relay).
+.SH MODES
+.TP
+.B host
+Runs an embedded SSH server and local PTY in a single process.
+By default it opens a reverse TCP tunnel via \fBfree.pinggy.io:443\fR.
+Pass \fB\-\-tunnel none\fR to listen directly on a local/LAN/VPN port without
+any third-party tunnel service.
+.TP
+.B share
+Connects outbound to a self-hosted \fBtermshare server\fR relay and shares
+the local shell or command.
+.TP
+.B server
+Runs a self-hosted SSH relay that forwards encrypted terminal streams in memory.
+No user shells or commands are executed on the relay; port forwarding, exec,
+and subsystem requests from guests are rejected.
+.SH COMMON OPTIONS
+.TP
+.B \-\-ro\-only
+Only issue a read-only (\fBro_\fR) token. All remote keystrokes are ignored.
+.TP
+.B \-\-status\-file \fIpath\fR
+Atomically write live session metadata (tokens, SSH commands, viewer counts,
+and active state) as JSON with mode \fB0600\fR.
+.TP
+.B \-\-json
+Emit newline-delimited JSON lifecycle events on stderr while keeping stdout
+strictly as the PTY stream.
+.TP
+.B \-\-notify \fImode\fR
+Join/leave notification style: \fBauto\fR, \fBtitle\fR, \fBstderr\fR, or
+\fBnone\fR.
+.TP
+.B \-\-quiet
+Suppress the startup banner.
+.SH HOST OPTIONS
+.TP
+.B \-\-tunnel \fImode\fR
+Tunnel backend: \fBpinggy\fR (default) or \fBnone\fR.
+.TP
+.B \-\-tunnel\-addr \fIhost:port\fR
+SSH tunnel endpoint (default \fBfree.pinggy.io:443\fR).
+.TP
+.B \-\-listen \fIaddr\fR
+Local bind address (defaults to \fB127.0.0.1:0\fR with \fBpinggy\fR,
+or \fB:2222\fR with \fBnone\fR).
+.TP
+.B \-\-public\-host \fIhost\fR, \-\-public\-port \fIport\fR
+Address advertised in guest SSH commands when \fB\-\-tunnel none\fR is used.
+.TP
+.B \-\-host\-key \fIpath\fR
+Optional persistent Ed25519 host key path (ephemeral in-memory key if omitted).
+.SH SHARE OPTIONS
+.TP
+.B \-\-relay \fIhost[:port]\fR
+Relay server address (env \fBTERMSHARE_RELAY\fR).
+.TP
+.B \-\-host\-token \fIsecret\fR
+Shared secret required to register a session (env \fBTERMSHARE_HOST_TOKEN\fR).
+.TP
+.B \-\-identity \fIpath\fR
+SSH private key for relay host authentication (env \fBTERMSHARE_IDENTITY\fR).
+.TP
+.B \-\-fingerprint \fISHA256:...\fR
+Pin the relay host key fingerprint (env \fBTERMSHARE_FINGERPRINT\fR).
+.TP
+.B \-\-known\-hosts \fIpath\fR
+Custom TOFU known_hosts file (default \fB~/.termshare/known_hosts\fR).
+.SH SERVER OPTIONS
+.TP
+.B \-\-listen \fIaddr\fR
+Listen address (default \fB:2222\fR; dual-stack IPv4/IPv6 when supported by OS).
+.TP
+.B \-\-public\-host \fIhost\fR, \-\-public\-port \fIport\fR
+External hostname/IP and port printed in share commands.
+.TP
+.B \-\-host\-key \fIpath\fR
+Persistent Ed25519 host key path (created with mode \fB0600\fR if absent).
+.TP
+.B \-\-host\-token \fIsecret\fR
+Require hosts to present this token when registering sessions.
+.TP
+.B \-\-authorized\-keys \fIpath\fR
+OpenSSH \fBauthorized_keys\fR file restricting session creation to listed keys.
+.TP
+.B \-\-max\-sessions \fIn\fR, \-\-max\-guests \fIn\fR
+Concurrency limits (defaults 100 sessions, 20 guests per session).
+.TP
+.B \-\-max\-duration \fIduration\fR
+Optional maximum session lifetime (for example \fB2h\fR).
+.SH ENVIRONMENT
+Inside a shared shell, the following variables are exported:
+.BR TERMSHARE=1 ,
+.BR TERMSHARE_SESSION_ID ,
+.BR TERMSHARE_RO_SSH ,
+and
+.B TERMSHARE_RW_SSH
+(unless \fB\-\-ro\-only\fR is set).
+.SH EXITING AND DETACHING
+Guests may detach without closing the host session using the standard OpenSSH
+escape sequence: press \fBEnter\fR, then \fB~\fR, then \fB.\fR.
+The host ends the session and disconnects all guests by typing \fBexit\fR or
+pressing \fBCtrl-D\fR.
+.SH SECURITY
+Tokens contain 120 bits of cryptographic randomness, are stored on the relay
+only as SHA-256 hashes, and are compared in constant time.
+Only share \fBrw_\fR tokens with trusted users; they grant full interactive
+control over the host shell.
+.PP
+In \fBhost\fR mode with \fB\-\-tunnel pinggy\fR, the outer reverse tunnel uses
+an external third-party service (\fBfree.pinggy.io:443\fR); the inner SSH
+session remains encrypted end-to-end by \fBtermshare\fR's Ed25519 host key.
+.SH SEE ALSO
+.BR ssh (1),
+.BR tmux (1)
+.SH AUTHOR
+KTS Host (https://github.com/udayagravat371/ktshost).

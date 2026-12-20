@@ -1,0 +1,4 @@
+usr/bin/termshare usr/bin/kts
+usr/bin/termshare usr/bin/ktsssh
+usr/share/man/man1/termshare.1.gz usr/share/man/man1/kts.1.gz
+usr/share/man/man1/termshare.1.gz usr/share/man/man1/ktsssh.1.gz
