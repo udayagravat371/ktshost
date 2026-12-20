@@ -57,7 +57,7 @@ Section: net
 Priority: optional
 Architecture: ${ARCH}
 Installed-Size: ${INSTALLED_SIZE}
-Maintainer: KTS Host <support@ktshost.com>
+Maintainer: KTS Host <agravatsaumy@gmail.com>
 Homepage: https://github.com/udayagravat371/ktshost
 Description: Instant tmate-style terminal sharing over native SSH
  Share any terminal session with separate read-only and read-write SSH tokens.

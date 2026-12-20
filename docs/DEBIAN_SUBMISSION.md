@@ -33,11 +33,11 @@ Subject: ITP: ktsssh -- Instant tmate-style terminal sharing over native SSH
 
 Package: wnpp
 Severity: wishlist
-Owner: YOUR NAME <YOUR_EMAIL>
+Owner: KTS Host <agravatsaumy@gmail.com>
 
 * Package name    : ktsssh
   Version         : 0.4.0
-  Upstream Contact: YOUR NAME <YOUR_EMAIL>
+  Upstream Contact: KTS Host <agravatsaumy@gmail.com>
 * URL             : https://github.com/udayagravat371/ktshost
 * License         : Expat (MIT)
   Programming Lang: Go

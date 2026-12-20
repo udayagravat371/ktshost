@@ -19,4 +19,4 @@ This package ships /usr/bin/termshare along with the convenience symlinks
   Reviewers and users who prefer no third-party tunnel traffic should pass
   `--tunnel none` or use a self-hosted `termshare server`.
 
- -- KTS Host <support@ktshost.com>  Sun, 20 Dec 2026 12:26:00 +0000
+ -- KTS Host <agravatsaumy@gmail.com>  Sun, 20 Dec 2026 12:31:00 +0000

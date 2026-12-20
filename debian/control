@@ -1,8 +1,7 @@
 Source: ktsssh
 Section: net
 Priority: optional
-Maintainer: KTS Host <support@ktshost.com>
-Uploaders: udayagravat371 <udayagravat371@users.noreply.github.com>
+Maintainer: KTS Host <agravatsaumy@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                dh-golang,
                golang-any (>= 2:1.22~),
