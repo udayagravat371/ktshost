@@ -1,5 +1,5 @@
 ktsssh (0.4.0-1) unstable; urgency=medium
 
-  * Initial Debian release. (Closes: #XXXXXX)
+  * Initial Debian release. (Closes: #1158469)
 
  -- KTS Host <agravatsaumy@gmail.com>  Sun, 20 Dec 2026 12:31:00 +0000
