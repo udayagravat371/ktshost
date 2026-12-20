@@ -796,6 +796,31 @@ func (s *Server) handleGuestConn(sshConn *ssh.ServerConn, chans <-chan ssh.NewCh
 			case data := <-g.out:
 				if _, err := ch.Write(data); err != nil {
 					g.close()
+					_ = ch.Close()
+					return
+				}
+			}
+		}
+	}()
+
+	// Keepalive detects half-open/dropped tunnel connections to guests promptly.
+	stopGuestKA := make(chan struct{})
+	defer close(stopGuestKA)
+	go func() {
+		ticker := time.NewTicker(s.cfg.KeepaliveInterval)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stopGuestKA:
+				return
+			case <-g.done:
+				return
+			case <-sess.closedChan:
+				return
+			case <-ticker.C:
+				if _, _, err := sshConn.SendRequest("keepalive@openssh.com", true, nil); err != nil {
+					g.close()
+					_ = ch.Close()
 					return
 				}
 			}

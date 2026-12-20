@@ -289,12 +289,22 @@ func Run(cfg Config) error {
 	if stdinIsTTY && !cfg.DisableRaw {
 		if st, err := term.MakeRaw(int(stdinFile.Fd())); err == nil {
 			oldState = st
-			defer func() { _ = term.Restore(int(stdinFile.Fd()), oldState) }()
+			defer func() {
+				if oldState != nil {
+					_ = term.Restore(int(stdinFile.Fd()), oldState)
+				}
+			}()
 		}
 	}
 
 	var relayUp atomic.Bool
 	relayUp.Store(true)
+	var stdoutMu sync.Mutex
+	writeStdout := func(p []byte) {
+		stdoutMu.Lock()
+		_, _ = cfg.Stdout.Write(p)
+		stdoutMu.Unlock()
+	}
 	done := make(chan struct{})
 	var doneOnce sync.Once
 	closeDone := func() { doneOnce.Do(func() { close(done) }) }
@@ -312,6 +322,7 @@ func Run(cfg Config) error {
 				}
 				if err := writeFrame(protocol.FrameData, chunk); err != nil {
 					relayUp.Store(false)
+					_ = hostCh.Close()
 					return
 				}
 			}
@@ -332,6 +343,7 @@ func Run(cfg Config) error {
 				}
 				if err := writeFrame(protocol.FramePing, nil); err != nil {
 					relayUp.Store(false)
+					_ = hostCh.Close()
 					return
 				}
 			}
@@ -389,7 +401,7 @@ func Run(cfg Config) error {
 				flushStatus()
 				emitEvent(Event{Event: "relay_disconnected", SessionID: reg.SessionID})
 				if notifyMode == "title" {
-					_, _ = fmt.Fprintf(cfg.Stdout, "\x1b]0;termshare [disconnected]\x07")
+					writeStdout([]byte("\x1b]0;termshare [disconnected]\x07"))
 				} else if notifyMode == "stderr" {
 					_, _ = fmt.Fprintln(cfg.Stderr, "[termshare] relay disconnected (local shell still running)")
 				}
@@ -433,7 +445,7 @@ func Run(cfg Config) error {
 					})
 					switch notifyMode {
 					case "title":
-						_, _ = fmt.Fprintf(cfg.Stdout, "\x1b]0;termshare [ro:%d rw:%d]\x07", msg.ROCount, msg.RWCount)
+						writeStdout([]byte(fmt.Sprintf("\x1b]0;termshare [ro:%d rw:%d]\x07", msg.ROCount, msg.RWCount)))
 					case "stderr":
 						action := "joined"
 						if msg.Type == "guest_left" {
@@ -462,7 +474,7 @@ func Run(cfg Config) error {
 			n, err := ptmx.Read(buf)
 			if n > 0 {
 				chunk := buf[:n]
-				_, _ = cfg.Stdout.Write(chunk)
+				writeStdout(chunk)
 				if relayUp.Load() {
 					cp := make([]byte, n)
 					copy(cp, chunk)
