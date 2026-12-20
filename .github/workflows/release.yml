@@ -21,7 +21,7 @@ jobs:
       - name: Run tests
         run: go test -v ./...
 
-      - name: Build release binaries
+      - name: Build release binaries and Debian packages
         env:
           VERSION: ${{ github.ref_name }}
         run: |
@@ -32,9 +32,83 @@ jobs:
           CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/termshare-darwin-amd64 ./cmd/termshare
           CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="$LDFLAGS" -o dist/termshare-darwin-arm64 ./cmd/termshare
           CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$LDFLAGS" -o dist/termshare-windows-amd64.exe ./cmd/termshare
-          (cd dist && sha256sum termshare-* > checksums.txt)
+
+          chmod +x packaging/build-deb.sh
+          ./packaging/build-deb.sh "${VERSION}" amd64 dist/termshare-linux-amd64 dist
+          ./packaging/build-deb.sh "${VERSION}" arm64 dist/termshare-linux-arm64 dist
+
+          (cd dist && sha256sum termshare-* ktsssh_*.deb > checksums.txt)
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
+
+      - name: Publish APT repository to gh-pages
+        env:
+          VERSION: ${{ github.ref_name }}
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apt-utils >/dev/null
+
+          VER="${VERSION#v}"
+          APT_DIR="$(mktemp -d)"
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages
+            git worktree add "$APT_DIR" origin/gh-pages
+          else
+            git worktree add --detach "$APT_DIR"
+            (cd "$APT_DIR" && git checkout --orphan gh-pages && git rm -rf . >/dev/null 2>&1 || true)
+          fi
+
+          mkdir -p "$APT_DIR/pool/main/amd64" "$APT_DIR/pool/main/arm64" \
+                   "$APT_DIR/dists/stable/main/binary-amd64" \
+                   "$APT_DIR/dists/stable/main/binary-arm64"
+
+          cp "dist/ktsssh_${VER}_amd64.deb" "$APT_DIR/pool/main/amd64/"
+          cp "dist/ktsssh_${VER}_arm64.deb" "$APT_DIR/pool/main/arm64/"
+
+          (
+            cd "$APT_DIR"
+            touch .nojekyll
+            apt-ftparchive packages pool/main/amd64 > dists/stable/main/binary-amd64/Packages
+            gzip -9fk dists/stable/main/binary-amd64/Packages
+            apt-ftparchive packages pool/main/arm64 > dists/stable/main/binary-arm64/Packages
+            gzip -9fk dists/stable/main/binary-arm64/Packages
+
+            apt-ftparchive \
+              -o APT::FTPArchive::Release::Origin="KTS Host" \
+              -o APT::FTPArchive::Release::Label="KTS Host" \
+              -o APT::FTPArchive::Release::Suite="stable" \
+              -o APT::FTPArchive::Release::Codename="stable" \
+              -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+              -o APT::FTPArchive::Release::Components="main" \
+              release dists/stable > dists/stable/Release
+
+            if [[ -n "$GPG_PRIVATE_KEY" ]]; then
+              GNUPGHOME="$(mktemp -d)"
+              export GNUPGHOME
+              chmod 0700 "$GNUPGHOME"
+              printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+              KEY_ID="$(gpg --list-secret-keys --with-colons | awk -F: '/^sec/{print $5; exit}')"
+              gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+                -u "$KEY_ID" --armor --export > ktsssh.gpg.asc
+              gpg --batch --yes --dearmor -o ktsssh.gpg ktsssh.gpg.asc
+              rm -f ktsssh.gpg.asc
+              gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+                -u "$KEY_ID" --clearsign -o dists/stable/InRelease dists/stable/Release
+              gpg --batch --yes --pinentry-mode loopback --passphrase "$GPG_PASSPHRASE" \
+                -u "$KEY_ID" -abs -o dists/stable/Release.gpg dists/stable/Release
+              rm -rf "$GNUPGHOME"
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git diff --cached --quiet || git commit -m "Publish APT repo for ${VERSION}"
+            git push origin HEAD:refs/heads/gh-pages
+          )
+          git worktree remove --force "$APT_DIR" || true

@@ -11,6 +11,7 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -24,14 +25,25 @@ import (
 )
 
 func main() {
-	if err := run(os.Args[1:]); err != nil {
-		fmt.Fprintf(os.Stderr, "termshare: %v\n", err)
+	if err := run(os.Args[0], os.Args[1:]); err != nil {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", progName(os.Args[0]), err)
 		os.Exit(1)
 	}
 }
 
-func run(args []string) error {
+func progName(argv0 string) string {
+	base := strings.ToLower(filepath.Base(argv0))
+	return strings.TrimSuffix(base, ".exe")
+}
+
+func run(argv0 string, args []string) error {
+	name := progName(argv0)
+	isKTSAlias := name == "kts" || name == "ktsssh"
+
 	if len(args) == 0 {
+		if isKTSAlias {
+			return runHost(nil)
+		}
 		return runShare(nil)
 	}
 	switch args[0] {
@@ -42,14 +54,18 @@ func run(args []string) error {
 	case "server":
 		return runServer(args[1:])
 	case "version", "-v", "--version":
-		fmt.Printf("termshare %s\n", protocol.Version)
+		fmt.Printf("%s %s\n", name, protocol.Version)
 		return nil
 	case "help", "-h", "--help":
 		printUsage()
 		return nil
 	default:
-		// Allow invoking `termshare --relay host:2222` or `termshare -- bash` directly.
+		// `kts --ro-only` / `kts -- bash` defaults to zero-VPS host mode;
+		// `termshare --relay ...` defaults to relay client mode.
 		if strings.HasPrefix(args[0], "-") {
+			if isKTSAlias {
+				return runHost(args)
+			}
 			return runShare(args)
 		}
 		printUsage()
@@ -286,17 +302,18 @@ func envOr(key, fallback string) string {
 }
 
 func printUsage() {
-	fmt.Fprintln(os.Stderr, `termshare — tmate-style terminal sharing over native SSH
+	fmt.Fprintln(os.Stderr, `ktsssh / termshare — tmate-style terminal sharing over native SSH
 
 Usage:
+  kts [flags] [-- command [args...]]               # Shortcut for 'termshare host' (zero-VPS)
   termshare host [flags] [-- command [args...]]    # Zero-VPS mode (built-in SSH + free Pinggy tunnel)
   termshare [share] [flags] [-- command [args...]] # Connect to a self-hosted relay
   termshare server [flags]                         # Run a self-hosted SSH relay
   termshare version
 
 Examples:
-  termshare host
-  termshare host --ro-only -- htop
+  kts
+  kts --ro-only -- htop
   termshare host --tunnel none --public-host 192.168.1.10 --listen :2222
   termshare server --public-host relay.example.com --listen :2222 --host-token SECRET
   termshare --relay relay.example.com:2222 --host-token SECRET

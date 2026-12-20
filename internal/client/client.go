@@ -628,7 +628,14 @@ func resolveCommand(custom []string) []string {
 	if len(custom) > 0 {
 		return custom
 	}
-	if sh := strings.TrimSpace(os.Getenv("SHELL")); sh != "" {
+	sh := strings.TrimSpace(os.Getenv("SHELL"))
+	// Prefer bash over bare /bin/sh when available so users get history, colors, and tab completion.
+	if sh == "" || filepath.Base(sh) == "sh" {
+		if bash, err := exec.LookPath("bash"); err == nil {
+			return []string{bash}
+		}
+	}
+	if sh != "" {
 		return []string{sh}
 	}
 	return []string{"/bin/sh"}

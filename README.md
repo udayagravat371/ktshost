@@ -5,7 +5,38 @@ Guests connect with standard `ssh` (Linux, macOS, Windows OpenSSH, Termux, PuTTY
 
 ---
 
-## Quick Start: Zero-VPS Mode (`termshare host`)
+## Quick Start: `apt install ktsssh` + `kts`
+
+### Install via APT (Ubuntu / Debian)
+1. Enable **Settings → Pages → Deploy from a branch → `gh-pages` / `(root)`** once on GitHub.
+2. On any Ubuntu/Debian server (or bake this line into your KTS Host OS template so users only type `apt install ktsssh`):
+
+```bash
+echo "deb [trusted=yes] https://udayagravat371.github.io/ktshost/ stable main" | sudo tee /etc/apt/sources.list.d/ktsssh.list
+sudo apt update && sudo apt install -y ktsssh
+```
+
+*(For GPG-signed APT verification without `[trusted=yes]`, add `GPG_PRIVATE_KEY` (and optional `GPG_PASSPHRASE`) as GitHub Actions secrets; the release workflow automatically signs `Release` into `InRelease`/`Release.gpg` and publishes `ktsssh.gpg`.)*
+
+You can also install the `.deb` directly from Releases:
+
+```bash
+curl -fsSL https://github.com/udayagravat371/ktshost/releases/latest/download/ktsssh_0.3.0_amd64.deb -o /tmp/ktsssh.deb
+sudo apt install -y /tmp/ktsssh.deb
+```
+
+### Run it
+Just type:
+
+```bash
+kts
+```
+
+`kts` (and `ktsssh`) runs `termshare host` automatically (prefers `bash` over bare `/bin/sh` when available) and prints copy-pasteable `ro_` and `rw_` `ssh` commands with zero VPS setup.
+
+---
+
+## Zero-VPS Mode (`termshare host`)
 
 Need an instant `tmate`-like `ssh` command **without** running a relay VPS?
 
