@@ -17,3 +17,22 @@ Description: Instant tmate-style terminal sharing over native SSH
  Run 'kts' to instantly share your shell with zero VPS setup, or use
  'termshare server' / 'termshare share' with your own self-hosted relay.
 
+Package: ktsssh
+Architecture: arm64
+Version: 0.4.0
+Priority: optional
+Section: net
+Maintainer: KTS Host <support@ktshost.com>
+Installed-Size: 5032
+Filename: pool/main/arm64/ktsssh_0.4.0_arm64.deb
+Size: 1759970
+MD5sum: d93d23a7e414e28dc2ea49a74066ec5d
+SHA1: 248cc94001bfbd03af40d0fcab0e84d8cf51592b
+SHA256: 54524b82cd4fe7be84ac9d808c750a1a7b5a9e804f615bab04338365e89bb296
+SHA512: 503df730137f3f5a3a5d1a15e764db245dc51893322cc0127aec9a496ca52930e19b41826cf48376b08da2e5d1785ec770f2a7bad6b956e8c50d3d1baea50163
+Homepage: https://github.com/udayagravat371/ktshost
+Description: Instant tmate-style terminal sharing over native SSH
+ Share any terminal session with separate read-only and read-write SSH tokens.
+ Run 'kts' to instantly share your shell with zero VPS setup, or use
+ 'termshare server' / 'termshare share' with your own self-hosted relay.
+
