@@ -224,6 +224,18 @@ func (s *Server) Addr() string {
 	return s.listener.Addr().String()
 }
 
+// SetPublicEndpoint updates the external host and port advertised in guest SSH commands.
+func (s *Server) SetPublicEndpoint(host string, port int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if host != "" {
+		s.cfg.PublicHost = host
+	}
+	if port > 0 {
+		s.cfg.PublicPort = port
+	}
+}
+
 // ActiveSessions returns the number of active host sessions.
 func (s *Server) ActiveSessions() int {
 	s.mu.RLock()
@@ -480,16 +492,16 @@ func (s *Server) handleHostConn(sshConn *ssh.ServerConn, chans <-chan ssh.NewCha
 	}
 	defer sess.close("host disconnected")
 
-	publicPort := s.effectivePublicPort()
+	publicHost, publicPort := s.effectivePublicEndpoint()
 	resp := protocol.MetaMessage{
 		Type:      "registered",
 		SessionID: sess.id,
 		ROToken:   roToken,
-		ROSSH:     protocol.FormatSSHCommand(roToken, s.cfg.PublicHost, publicPort),
+		ROSSH:     protocol.FormatSSHCommand(roToken, publicHost, publicPort),
 	}
 	if !sess.roOnly {
 		resp.RWToken = rwToken
-		resp.RWSSH = protocol.FormatSSHCommand(rwToken, s.cfg.PublicHost, publicPort)
+		resp.RWSSH = protocol.FormatSSHCommand(rwToken, publicHost, publicPort)
 	}
 	if !sess.expiresAt.IsZero() {
 		resp.ExpiresAt = sess.expiresAt.UTC().Format(time.RFC3339)
@@ -616,9 +628,23 @@ func (s *Server) getSession(id string) (*session, bool) {
 	return sess, ok
 }
 
+func (s *Server) effectivePublicEndpoint() (string, int) {
+	s.mu.RLock()
+	host := s.cfg.PublicHost
+	port := s.cfg.PublicPort
+	s.mu.RUnlock()
+	if port <= 0 {
+		port = s.effectivePublicPort()
+	}
+	return host, port
+}
+
 func (s *Server) effectivePublicPort() int {
-	if s.cfg.PublicPort > 0 {
-		return s.cfg.PublicPort
+	s.mu.RLock()
+	p := s.cfg.PublicPort
+	s.mu.RUnlock()
+	if p > 0 {
+		return p
 	}
 	s.listenerMu.Lock()
 	ln := s.listener

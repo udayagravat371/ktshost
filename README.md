@@ -5,6 +5,22 @@ Guests connect with standard `ssh` (Linux, macOS, Windows OpenSSH, Termux, PuTTY
 
 ---
 
+## Quick Start: Zero-VPS Mode (`termshare host`)
+
+Need an instant `tmate`-like `ssh` command **without** running a relay VPS?
+
+```bash
+termshare host
+```
+
+This runs an embedded SSH server in the same process and opens a free reverse TCP tunnel via `free.pinggy.io:443` (pure Go, no OpenSSH binary required). It prints separate `ro_` and `rw_` commands that work from anywhere — even behind Docker/NAT.
+
+- End-to-end encrypted by `termshare`'s own Ed25519 host key and 120-bit tokens (the tunnel only sees opaque SSH bytes).
+- Free Pinggy tunnels expire after ~60 minutes and assign a new port each run.
+- Options: `--ro-only`, `-- <command>`, `--tunnel none --public-host 192.168.1.10 --listen :2222` (for LAN/Tailscale/custom forwarders), `--tunnel-addr`, `--tunnel-user`, `--status-file`, `--json`.
+
+---
+
 ## Build
 
 Requires Go 1.26+ (cross-compiles to a single static binary with `CGO_ENABLED=0`).

@@ -3,13 +3,14 @@ set -euo pipefail
 
 # termshare installer & runner
 # Usage:
+#   ./install.sh host   [--github OWNER/REPO] [--version TAG] [--prefix DIR] [--url BASE_URL] [--run] [-- host flags...]
 #   ./install.sh client [--github OWNER/REPO] [--version TAG] [--relay host:port] [--token SECRET] [--fingerprint SHA256:...] [--prefix DIR] [--url BASE_URL] [--run]
 #   ./install.sh server --public-host HOST [--github OWNER/REPO] [--version TAG] [--port 2222] [--public-port PORT] [--token SECRET] [--url BASE_URL]
 #   ./install.sh run [-- extra termshare flags...]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
 MODE="${1:-client}"
-if [[ "$MODE" == "client" || "$MODE" == "server" || "$MODE" == "run" ]]; then
+if [[ "$MODE" == "host" || "$MODE" == "client" || "$MODE" == "server" || "$MODE" == "run" ]]; then
   shift || true
 else
   MODE="client"
@@ -181,6 +182,16 @@ load_saved_env() {
 }
 
 case "$MODE" in
+  host)
+    install_binary
+    if [[ "$RUN_AFTER" -eq 1 ]]; then
+      exec "$INSTALLED_BIN" host "${EXTRA_ARGS[@]}"
+    fi
+    echo
+    echo "Start instant zero-VPS sharing:"
+    echo "  termshare host"
+    ;;
+
   client)
     install_binary
     if [[ -n "$RELAY" || -n "$TOKEN" || -n "$FINGERPRINT" ]]; then
